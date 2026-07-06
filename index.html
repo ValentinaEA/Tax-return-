@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulario de Declaración de Impuestos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F3E9;
+    --paper-line:#E4DCC6;
+    --ink:#22314A;
+    --ink-soft:#4B5875;
+    --ledger:#1B4332;
+    --ledger-dark:#123024;
+    --stamp:#A6382E;
+    --gold:#C08A28;
+    --card:#FFFFFF;
+    --ok:#2F6F4E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(180deg, transparent, transparent 34px, var(--paper-line) 35px),
+      var(--paper);
+    font-family:'IBM Plex Sans', sans-serif;
+    color:var(--ink);
+    padding-bottom:80px;
+  }
+  .rule{
+    position:relative;
+  }
+  a{color:inherit;}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:var(--ledger);
+    background-image: radial-gradient(circle at 90% -10%, rgba(255,255,255,0.06), transparent 55%);
+    color:#F7F3E9;
+    padding:48px 20px 40px;
+    position:relative;
+    overflow:hidden;
+    border-bottom:6px double #F7F3E9;
+  }
+  .hero-inner{max-width:760px;margin:0 auto;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:#CFE3D6;
+    display:inline-block;
+    border:1px solid rgba(247,243,233,0.4);
+    padding:4px 10px;
+    border-radius:2px;
+  }
+  h1.title{
+    font-family:'Zilla Slab', serif;
+    font-weight:700;
+    font-size:clamp(30px, 6vw, 46px);
+    line-height:1.05;
+    margin:16px 0 8px;
+  }
+  .hero p.sub{
+    font-size:16px;
+    color:#DDEAE1;
+    max-width:520px;
+    margin:0 0 22px;
+  }
+  .stamp-badge{
+    position:absolute;
+    right:24px;
+    top:28px;
+    width:96px;height:96px;
+    border:3px solid var(--gold);
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-14deg);
+    color:var(--gold);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    text-align:center;
+    line-height:1.3;
+    letter-spacing:.05em;
+    opacity:.9;
+  }
+  @media (max-width:600px){ .stamp-badge{display:none;} }
+
+  .fy-row{
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center;
+    font-family:'IBM Plex Mono', monospace; font-size:13px; color:#EFE9D8;
+  }
+  .fy-row input{
+    background:transparent; border:none; border-bottom:1px solid rgba(247,243,233,0.55);
+    color:#fff; font-family:'IBM Plex Mono', monospace; font-size:13px; width:90px; padding:4px 2px;
+  }
+  .fy-row input:focus{outline:none; border-bottom-color:var(--gold);}
+
+  /* ---------- PROGRESS LEDGER (sticky) ---------- */
+  .ledger-tally{
+    position:sticky; top:0; z-index:50;
+    background:#FFFDF7;
+    border-bottom:1px solid var(--paper-line);
+    box-shadow:0 2px 10px rgba(0,0,0,0.05);
+  }
+  .ledger-tally-inner{
+    max-width:760px;margin:0 auto;
+    padding:10px 20px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .tally-label{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft); white-space:nowrap;}
+  .tally-track{flex:1; height:7px; background:#EDE6D3; border-radius:4px; overflow:hidden;}
+  .tally-fill{height:100%; width:0%; background:linear-gradient(90deg, var(--ledger), var(--ok)); transition:width .35s ease;}
+  .tally-count{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ledger); font-weight:600; white-space:nowrap;}
+
+  /* ---------- MAIN ---------- */
+  main{max-width:760px; margin:0 auto; padding:28px 20px 10px;}
+
+  .howto{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    margin-bottom:34px;
+  }
+  @media (max-width:640px){ .howto{grid-template-columns:repeat(2,1fr);} }
+  .howto div{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:6px;
+    padding:14px 12px;
+  }
+  .howto .step-n{
+    font-family:'IBM Plex Mono',monospace; color:var(--gold); font-size:12px; font-weight:600; letter-spacing:.06em;
+  }
+  .howto .step-t{font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.4;}
+
+  .legend{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink-soft);
+    margin-bottom:30px; display:flex; gap:18px; flex-wrap:wrap;
+  }
+
+  /* ---------- FOLDER TABS ---------- */
+  .cat{
+    margin-bottom:14px;
+    border:1px solid var(--paper-line);
+    border-radius:8px 8px 4px 4px;
+    background:var(--card);
+    overflow:hidden;
+  }
+  .cat-head{
+    display:flex; align-items:center; gap:12px;
+    padding:15px 16px;
+    cursor:pointer;
+    user-select:none;
+    border-left:6px solid var(--cat-color, var(--ledger));
+    position:relative;
+  }
+  .cat-head .tab-num{
+    font-family:'Zilla Slab',serif; font-weight:700; font-size:20px; color:var(--cat-color, var(--ledger));
+    min-width:26px;
+  }
+  .cat-head .tab-title{font-weight:600; font-size:16px; flex:1;}
+  .cat-head .tab-meta{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft);
+    background:#F4F1E7; padding:3px 8px; border-radius:10px; white-space:nowrap;
+  }
+  .cat-head .chev{
+    transition:transform .25s ease; color:var(--ink-soft); font-size:14px;
+  }
+  .cat.open .chev{transform:rotate(90deg);}
+  .cat-body{
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+    border-top:1px solid transparent;
+  }
+  .cat.open .cat-body{border-top:1px solid var(--paper-line);}
+  .cat-body-inner{padding:6px 16px 16px;}
+
+  .item{
+    display:flex; gap:12px; padding:12px 4px; border-bottom:1px dashed var(--paper-line);
+  }
+  .item:last-child{border-bottom:none;}
+  .item input[type=checkbox]{
+    margin-top:3px; width:18px; height:18px; accent-color:var(--ledger); flex-shrink:0; cursor:pointer;
+  }
+  .item .it-title{font-weight:600; font-size:14.5px;}
+  .item .it-tags{font-size:12px; margin-left:6px;}
+  .item .it-desc{font-size:13px; color:var(--ink-soft); margin-top:3px; line-height:1.45;}
+
+  .amount-row{
+    display:none; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap;
+    background:#F7F3E9; border:1px dashed var(--paper-line); border-radius:6px; padding:8px 10px;
+  }
+  .item.open-amount .amount-row{display:flex;}
+  .amount-row .amt-box{display:flex; align-items:center; gap:4px;}
+  .amount-row .amt-dollar{
+    font-family:'IBM Plex Mono',monospace; color:var(--ledger); font-weight:600; font-size:14px;
+  }
+  .amount-row input[type=number]{
+    width:110px; border:1px solid var(--paper-line); border-radius:5px; padding:7px 9px;
+    font-family:'IBM Plex Mono',monospace; font-size:13.5px; background:#fff;
+  }
+  .amount-row select{
+    border:1px solid var(--paper-line); border-radius:5px; padding:7px 9px; font-size:13px;
+    font-family:'IBM Plex Sans',sans-serif; flex:1; min-width:150px; background:#fff; color:var(--ink);
+  }
+  .amount-row input[type=number]:focus, .amount-row select:focus{outline:2px solid var(--ledger); outline-offset:1px;}
+
+  .other-field{margin:10px 4px 4px; }
+  .other-field label{font-size:13px; color:var(--ink-soft); display:block; margin-bottom:4px;}
+  .other-field input{
+    width:100%; border:1px solid var(--paper-line); border-radius:5px; padding:8px 10px; font-family:inherit; font-size:14px;
+  }
+
+  /* ---------- FIELD GRID (personal info etc.) ---------- */
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  @media (max-width:560px){ .field-grid{grid-template-columns:1fr;} }
+  .field{display:flex; flex-direction:column; gap:5px;}
+  .field label{font-size:12.5px; font-weight:600; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace;}
+  .field input, .field textarea, .field select{
+    border:1px solid var(--paper-line); border-radius:5px; padding:10px 11px;
+    font-family:'IBM Plex Sans',sans-serif; font-size:14.5px; background:#FFFFFF; color:var(--ink);
+  }
+  .field textarea{resize:vertical; min-height:70px;}
+  .field input:focus, .field textarea:focus, .field select:focus{outline:2px solid var(--ledger); outline-offset:1px;}
+
+  .section-title{
+    display:flex; align-items:center; gap:12px; margin:38px 0 14px;
+  }
+  .section-title .num{
+    font-family:'Zilla Slab',serif; font-weight:700; font-size:22px; color:#fff;
+    background:var(--ledger); width:36px;height:36px;border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .section-title h2{font-family:'Zilla Slab',serif; font-size:22px; margin:0;}
+  .section-title p{margin:2px 0 0; font-size:13px; color:var(--ink-soft);}
+
+  .tip{
+    background:#FBF3DE; border-left:4px solid var(--gold); border-radius:4px;
+    padding:10px 14px; font-size:13.5px; color:#5C4A17; margin:14px 0;
+  }
+  .tip b{color:var(--gold);}
+
+  .declare-box{
+    background:#F4F1E7; border:1px solid var(--paper-line); border-radius:8px; padding:18px;
+    display:flex; gap:12px; align-items:flex-start; margin-top:10px;
+  }
+  .declare-box input{margin-top:4px; width:19px;height:19px; accent-color:var(--ledger);}
+  .declare-box p{margin:0; font-size:14px;}
+
+  /* ---------- SUBMIT ---------- */
+  .submit-wrap{margin-top:38px; text-align:center;}
+  button#submitBtn{
+    background:var(--stamp); color:#fff; border:none; font-family:'Zilla Slab',serif; font-weight:700;
+    font-size:18px; letter-spacing:.03em; padding:16px 40px; border-radius:6px; cursor:pointer;
+    box-shadow:0 4px 0 #7c2921; transition:transform .12s ease, box-shadow .12s ease;
+  }
+  button#submitBtn:hover{transform:translateY(2px); box-shadow:0 2px 0 #7c2921;}
+  button#submitBtn:disabled{opacity:.6; cursor:wait;}
+  .submit-note{font-size:12.5px; color:var(--ink-soft); margin-top:10px; font-family:'IBM Plex Mono',monospace;}
+
+  footer.foot{
+    text-align:center; padding:30px 20px 10px; font-size:12px; color:var(--ink-soft);
+  }
+
+  /* ---------- SUCCESS OVERLAY ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(27,67,50,0.92); display:none;
+    align-items:center; justify-content:center; z-index:200; padding:20px;
+  }
+  .overlay.show{display:flex;}
+  .success-card{
+    background:#F7F3E9; border-radius:10px; padding:40px 30px; text-align:center; max-width:380px;
+    animation:pop .35s ease;
+  }
+  @keyframes pop{ from{transform:scale(.85); opacity:0;} to{transform:scale(1); opacity:1;} }
+  .stamp-mark{
+    width:110px;height:110px;border:4px solid var(--stamp); border-radius:50%;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+    color:var(--stamp); font-family:'Zilla Slab',serif; font-weight:700; font-size:16px;
+    transform:rotate(-10deg); letter-spacing:.05em;
+  }
+  .success-card h3{font-family:'Zilla Slab',serif; margin:0 0 8px; font-size:22px; color:var(--ledger);}
+  .success-card p{font-size:14px; color:var(--ink-soft); margin:0 0 20px;}
+  .success-card button{
+    background:var(--ledger); color:#fff; border:none; padding:10px 22px; border-radius:5px;
+    font-family:'IBM Plex Sans',sans-serif; font-weight:600; cursor:pointer; font-size:14px;
+  }
+  .error-msg{
+    display:none; background:#FBEAE8; border:1px solid var(--stamp); color:#7c2921;
+    padding:10px 14px; border-radius:6px; font-size:13.5px; margin-top:14px;
+  }
+  .error-msg.show{display:block;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="stamp-badge">TAX<br>TIME<br>★ ★ ★</div>
+  <div class="hero-inner">
+    <span class="eyebrow">Formulario de cliente · EOFY</span>
+    <h1 class="title">Tu declaración de<br>impuestos</h1>
+    <p class="sub">Completa cada sección que aplique a tu situación. Entre más marques y detalles, más deducciones podremos identificar por ti.</p>
+    <div class="fy-row">
+      <span>AÑO FINANCIERO</span>
+      <span>1 JUL</span><input type="text" placeholder="20__" maxlength="4" id="fyStart">
+      <span>—</span>
+      <span>30 JUN</span><input type="text" placeholder="20__" maxlength="4" id="fyEnd">
+    </div>
+  </div>
+</header>
+
+<div class="ledger-tally">
+  <div class="ledger-tally-inner">
+    <span class="tally-label">PROGRESO</span>
+    <div class="tally-track"><div class="tally-fill" id="tallyFill"></div></div>
+    <span class="tally-count" id="tallyCount">0%</span>
+  </div>
+</div>
+
+<main>
+  <form id="taxForm">
+
+    <div class="howto">
+      <div><div class="step-n">PASO 1</div><div class="step-t">Marca ☐ lo que aplique a ti.</div></div>
+      <div><div class="step-n">PASO 2</div><div class="step-t">Ten a mano tus recibos (los pediremos después).</div></div>
+      <div><div class="step-n">PASO 3</div><div class="step-t">Completa tus datos.</div></div>
+      <div><div class="step-n">PASO 4</div><div class="step-t">Envía — nos llega directo.</div></div>
+    </div>
+
+    <div class="legend">
+      <span>🧾 = guarda el recibo</span>
+      <span>📓 = necesitas registro/bitácora</span>
+      <span>⭐ = lo más común</span>
+    </div>
+
+    <!-- 1. PERSONAL -->
+    <div class="section-title"><div class="num">1</div><div><h2>Tus datos personales</h2></div></div>
+    <div class="field-grid">
+      <div class="field"><label>NOMBRE COMPLETO</label><input type="text" name="Nombre completo"></div>
+      <div class="field"><label>FECHA DE NACIMIENTO</label><input type="date" name="Fecha de nacimiento"></div>
+      <div class="field"><label>TAX FILE NUMBER (TFN)</label><input type="text" name="TFN"></div>
+      <div class="field"><label>OCUPACIÓN</label><input type="text" name="Ocupación"></div>
+      <div class="field"><label>DIRECCIÓN RESIDENCIAL</label><input type="text" name="Dirección"></div>
+      <div class="field"><label>TELÉFONO</label><input type="tel" name="Teléfono"></div>
+      <div class="field"><label>CORREO ELECTRÓNICO</label><input type="email" name="Email" required></div>
+      <div class="field"><label>¿RESIDENTE FISCAL EN AUSTRALIA?</label>
+        <select name="Residente fiscal"><option value="">Selecciona</option><option>Sí</option><option>No</option></select>
+      </div>
+      <div class="field"><label>BSB (PARA TU REEMBOLSO)</label><input type="text" name="BSB"></div>
+      <div class="field"><label>NÚMERO DE CUENTA</label><input type="text" name="N° de cuenta"></div>
+    </div>
+
+    <!-- 2. FAMILY -->
+    <div class="section-title"><div class="num">2</div><div><h2>Pareja e hijos/dependientes</h2><p>Puede afectar beneficios como el Family Tax Benefit.</p></div></div>
+    <div class="field-grid">
+      <div class="field"><label>NOMBRE DE TU PAREJA</label><input type="text" name="Pareja - nombre"></div>
+      <div class="field"><label>INGRESO APROX. DE TU PAREJA</label><input type="text" name="Pareja - ingreso"></div>
+      <div class="field"><label>HIJO(A) 1 — NOMBRE Y FECHA NAC.</label><input type="text" name="Hijo 1"></div>
+      <div class="field"><label>HIJO(A) 2 — NOMBRE Y FECHA NAC.</label><input type="text" name="Hijo 2"></div>
+    </div>
+
+    <!-- 3. INCOME -->
+    <div class="section-title"><div class="num">3</div><div><h2>Todos tus ingresos</h2><p>No solo tu sueldo principal — marca todo lo que tuviste.</p></div></div>
+    <div id="incomeContainer"></div>
+    <div class="other-field">
+      <label>Detalles de otros ingresos</label>
+      <input type="text" name="Otros ingresos - detalle">
+    </div>
+
+    <!-- 4. DEDUCTIONS (accordion, rendered by JS) -->
+    <div class="section-title"><div class="num">4</div><div><h2>Deducciones — abre cada carpeta</h2><p>Marca todo lo que aplique. Cada una tiene una explicación simple.</p></div></div>
+    <div id="deductionsContainer"></div>
+
+    <!-- 5. HEALTH -->
+    <div class="section-title"><div class="num">5</div><div><h2>Seguro médico y HECS</h2></div></div>
+    <div class="field-grid">
+      <div class="field"><label>¿SEGURO MÉDICO PRIVADO?</label>
+        <select name="Seguro médico"><option value="">Selecciona</option><option>Sí</option><option>No</option></select>
+      </div>
+      <div class="field"><label>FONDO Y N° DE MEMBRESÍA</label><input type="text" name="Fondo salud"></div>
+      <div class="field"><label>SALDO HECS/HELP</label><input type="text" name="HECS saldo"></div>
+      <div class="field"><label>¿PAGAS/RECIBES MANUTENCIÓN?</label><input type="text" name="Manutención"></div>
+    </div>
+
+    <!-- 6. NOTES -->
+    <div class="section-title"><div class="num">6</div><div><h2>Notas adicionales</h2><p>¿Cambió algo importante este año? (nuevo trabajo, viaje, matrimonio, propiedad...)</p></div></div>
+    <div class="field">
+      <textarea name="Notas adicionales" rows="4" placeholder="Escribe aquí..."></textarea>
+    </div>
+
+    <!-- 7. DECLARATION -->
+    <div class="section-title"><div class="num">7</div><div><h2>Declaración</h2></div></div>
+    <div class="declare-box">
+      <input type="checkbox" id="declare" name="Declaración" value="Declaro que la información es verdadera" required>
+      <p>Declaro que la información entregada en este formulario es verdadera y correcta según mi conocimiento.</p>
+    </div>
+
+    <div class="submit-wrap">
+      <button type="submit" id="submitBtn">Enviar formulario</button>
+      <div class="submit-note">Se enviará directo a tu contadora — no se comparte con nadie más.</div>
+      <div class="error-msg" id="errorMsg">Hubo un problema al enviar. Verifica tu conexión e intenta de nuevo.</div>
+    </div>
+  </form>
+</main>
+
+<footer class="foot"></footer>
+
+<div class="overlay" id="overlay">
+  <div class="success-card">
+    <div class="stamp-mark">RECIBIDO<br>✓ ✓ ✓</div>
+    <h3>¡Formulario enviado!</h3>
+    <p>Ya llegó a tu contadora. Te contactaremos si necesitamos algo más.</p>
+    <button id="closeOverlay">Cerrar</button>
+  </div>
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mdarjnbr";
+
+/* ============ DATA ============ */
+const incomeItems = [
+  ["Sueldo o salario (PAYG / Income Statement)", "El resumen de ingresos de cada empleador que tuviste durante el año, disponible en myGov.", "🧾⭐"],
+  ["Intereses bancarios", "Intereses ganados en cuentas de ahorro o depósitos a plazo.", "🧾"],
+  ["Dividendos de acciones o fondos", "Pagos recibidos por ser dueño de acciones o fondos de inversión.", "🧾"],
+  ["Renta de propiedades (arriendo)", "Ingresos por arrendar casa, apartamento o habitación, incluyendo Airbnb.", "🧾📓"],
+  ["Ingresos como independiente / negocio propio", "Ganancias de trabajo freelance, ABN, o tu propio negocio.", "🧾📓"],
+  ["Pagos de Centrelink", "JobSeeker, Youth Allowance, Parenting Payment u otros beneficios.", "🧾"],
+  ["Ingresos del extranjero", "Sueldo, pensión o inversiones que recibas de otro país.", "🧾"],
+  ["Ganancias de capital", "Ganancia al vender acciones, propiedades o cripto (fechas y valores).", "🧾📓"],
+  ["Retiro o pensión de superannuation", "Pagos recibidos de tu fondo de jubilación.", "🧾"],
+];
+
+const deductionCategories = [
+  { title:"Vehículo y viajes de trabajo", color:"#B5533C", items:[
+    ["Uso de tu auto para trabajar", "Viajes entre lugares de trabajo o para ver clientes — NO el trayecto normal casa-trabajo.", "📓⭐"],
+    ["Transporte público, taxi o Uber", "Cuando lo usas para tareas de trabajo.", "🧾"],
+    ["Estacionamiento y peajes", "En viajes relacionados con el trabajo.", "🧾"],
+    ["Viajes con noche fuera", "Vuelos, hotel y comidas cuando duermes fuera de casa por trabajo.", "🧾📓"],
+  ]},
+  { title:"Ropa, uniformes y lavandería", color:"#C08A28", items:[
+    ["Uniforme con logo de la empresa", "Ropa obligatoria con el logo de tu empleador.", "🧾"],
+    ["Ropa específica de tu oficio", "Ej: chaqueta de chef, uniforme de enfermería.", "🧾"],
+    ["Ropa de protección", "Botas de seguridad, chaleco reflectante, guantes.", "🧾"],
+    ["Lavado y tintorería de lo anterior", "El costo de lavar la ropa de trabajo de arriba.", ""],
+    ["Protección solar para trabajo al aire libre", "Bloqueador, sombrero y gafas si trabajas afuera.", "🧾"],
+  ]},
+  { title:"Trabajo desde casa (Home Office)", color:"#1B4332", items:[
+    ["Horas trabajadas desde casa", "Tarifa fija por hora que cubre luz, calefacción e internet.", "📓⭐"],
+    ["Electricidad y gas", "Porcentaje usado para trabajar (si no usas la tarifa fija).", "🧾"],
+    ["Internet y teléfono", "Porcentaje de uso laboral de tu plan.", "🧾"],
+    ["Muebles y equipos de oficina", "Escritorio, silla, monitor — se deprecian si valen más de $300.", "🧾"],
+    ["Papelería e impresión", "Tinta, papel, cartuchos usados para trabajar.", "🧾"],
+  ]},
+  { title:"Estudios y capacitación", color:"#6B4E9E", items:[
+    ["Matrícula de curso relacionado a tu trabajo actual", "Debe mejorar tus habilidades en tu trabajo ACTUAL, no para cambiar de carrera.", "🧾"],
+    ["Libros y materiales de estudio", "Textos o materiales comprados para el curso.", "🧾"],
+    ["Conferencias y seminarios", "Inscripción a eventos de formación profesional.", "🧾"],
+    ["Viajes a clases o eventos de estudio", "Transporte para asistir a tu curso.", "🧾"],
+  ]},
+  { title:"Herramientas, equipos y tecnología", color:"#2E6DA4", items:[
+    ["Herramientas y equipos de trabajo", "Según tu profesión (taladros, maletines, equipo médico).", "🧾"],
+    ["Computador, laptop o tablet", "Porcentaje de uso laboral.", "🧾"],
+    ["Software y suscripciones", "Programas o apps necesarias para tu trabajo.", "🧾"],
+    ["Reparación y seguro de herramientas", "Mantenimiento o aseguranza de tus equipos.", "🧾"],
+  ]},
+  { title:"Otros gastos de trabajo", color:"#3F8F5F", items:[
+    ["Cuotas de sindicato o asociación profesional", "Membresías relacionadas con tu profesión.", "🧾"],
+    ["Comidas en horas extras", "Solo si tu empleador paga un 'overtime meal allowance'.", "🧾"],
+    ["Seguro de protección de ingresos", "'Income protection' — no confundir con seguro de vida.", "🧾"],
+    ["Cursos obligatorios (primeros auxilios, etc.)", "Si tu empleador exige certificación para tu rol.", "🧾"],
+    ["Verificaciones de antecedentes (Police Check, WWCC)", "Si son requisito para tu trabajo.", "🧾"],
+    ["Revistas y suscripciones profesionales", "Publicaciones especializadas de tu industria.", "🧾"],
+  ]},
+  { title:"Inversiones", color:"#C08A28", items:[
+    ["Intereses de préstamos para invertir", "Si pediste préstamo para comprar acciones u otras inversiones.", "🧾"],
+    ["Honorarios de asesor financiero", "Consejos sobre inversiones existentes.", "🧾"],
+    ["Suscripciones o revistas de inversión", "Publicaciones para gestionar tus inversiones.", "🧾"],
+    ["Comisiones bancarias de cuentas de inversión", "Cargos asociados a tus cuentas de inversión.", "🧾"],
+  ]},
+  { title:"Propiedades en arriendo", color:"#1B4332", items:[
+    ["Intereses de tu préstamo hipotecario", "Solo la parte de intereses (no el capital).", "🧾⭐"],
+    ["Comisión de la inmobiliaria", "Honorarios pagados al property manager.", "🧾"],
+    ["Reparaciones y mantenimiento", "Arreglos necesarios (no mejoras nuevas).", "🧾"],
+    ["Tarifas de consejo, agua y seguro", "Council rates, water rates y seguro de la propiedad.", "🧾"],
+    ["Depreciación del edificio y muebles", "Desgaste del inmueble y electrodomésticos con el tiempo.", "🧾"],
+  ]},
+  { title:"Donaciones", color:"#A6382E", items:[
+    ["Donaciones a organizaciones benéficas registradas (DGR)", "Donaciones de $2+ con recibo, sin recibir nada a cambio (una rifa no cuenta).", "🧾"],
+  ]},
+  { title:"Gestión de impuestos y superannuation", color:"#22314A", items:[
+    ["Honorarios de tu contador(a) el año pasado", "Lo que pagaste por la preparación de tu declaración anterior.", "🧾⭐"],
+    ["Viajes para ver a tu contador(a)", "Transporte para reunirte con tu asesor de impuestos.", "🧾"],
+    ["Contribuciones personales a tu super", "Aportes voluntarios después de impuestos (requiere 'notice of intent').", "🧾"],
+  ]},
+];
+
+/* ============ RENDER ============ */
+function renderIncome(){
+  const el = document.getElementById('incomeContainer');
+  const wrap = document.createElement('div');
+  wrap.className = 'cat open';
+  wrap.style.setProperty('--cat-color', '#3F8F5F');
+  wrap.innerHTML = `<div class="cat-body" style="max-height:none;"><div class="cat-body-inner">${incomeItems.map(renderItem).join('')}</div></div>`;
+  el.appendChild(wrap);
+}
+
+function renderItem([title, desc, tags]){
+  return `<label class="item">
+    <input type="checkbox" name="Ingreso: ${escapeAttr(title)}" value="Sí">
+    <div><span class="it-title">${title}</span><span class="it-tags">${tags||''}</span>
+    <div class="it-desc">${desc}</div></div>
+  </label>`;
+}
+
+function escapeAttr(s){ return s.replace(/"/g,'&quot;'); }
+
+function renderDeductionItem([title, desc, tags], catTitle){
+  return `<label class="item">
+    <input type="checkbox" class="ded-check" name="Deducción: ${escapeAttr(catTitle)} - ${escapeAttr(title)}" value="Sí">
+    <div class="item-content">
+      <span class="it-title">${title}</span><span class="it-tags">${tags||''}</span>
+      <div class="it-desc">${desc}</div>
+      <div class="amount-row">
+        <div class="amt-box">
+          <span class="amt-dollar">$</span>
+          <input type="number" step="0.01" min="0" inputmode="decimal" placeholder="0.00"
+                 name="Monto (${escapeAttr(catTitle)} - ${escapeAttr(title)})">
+        </div>
+        <select name="Frecuencia (${escapeAttr(catTitle)} - ${escapeAttr(title)})">
+          <option value="">¿Cada cuánto?</option>
+          <option>Único / total del año</option>
+          <option>Mensual</option>
+          <option>Trimestral</option>
+          <option>Anual</option>
+        </select>
+      </div>
+    </div>
+  </label>`;
+}
+
+function renderDeductions(){
+  const el = document.getElementById('deductionsContainer');
+  deductionCategories.forEach((cat, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'cat';
+    wrap.innerHTML = `
+      <div class="cat-head" style="--cat-color:${cat.color}">
+        <span class="tab-num">${String(idx+1).padStart(2,'0')}</span>
+        <span class="tab-title">${cat.title}</span>
+        <span class="tab-meta"><span class="checked-count">0</span>/${cat.items.length}</span>
+        <span class="chev">▶</span>
+      </div>
+      <div class="cat-body"><div class="cat-body-inner">
+        ${cat.items.map(it => renderDeductionItem(it, cat.title)).join('')}
+      </div></div>`;
+    el.appendChild(wrap);
+
+    const head = wrap.querySelector('.cat-head');
+    head.addEventListener('click', () => {
+      const body = wrap.querySelector('.cat-body');
+      const isOpen = wrap.classList.toggle('open');
+      body.style.maxHeight = isOpen ? body.scrollHeight + 'px' : '0px';
+    });
+
+    // toggle amount/frequency fields when a deduction is checked
+    wrap.querySelectorAll('.item').forEach(itemEl => {
+      const cb = itemEl.querySelector('.ded-check');
+      cb.addEventListener('change', () => {
+        itemEl.classList.toggle('open-amount', cb.checked);
+        // if the accordion is closed but user got here via keyboard, keep body open enough to show the row
+        const body = wrap.querySelector('.cat-body');
+        if (wrap.classList.contains('open')) body.style.maxHeight = body.scrollHeight + 'px';
+      });
+    });
+  });
+}
+
+renderIncome();
+renderDeductions();
+
+/* ============ PROGRESS TALLY ============ */
+const form = document.getElementById('taxForm');
+function updateTally(){
+  const fields = form.querySelectorAll('input[type=text], input[type=email], input[type=tel], input[type=date], select, textarea');
+  const checks = form.querySelectorAll('input[type=checkbox]');
+  let filled = 0, total = fields.length + checks.length;
+  fields.forEach(f => { if (f.value && f.value.trim() !== '') filled++; });
+  checks.forEach(c => { if (c.checked) filled++; });
+  const pct = total ? Math.round((filled/total)*100) : 0;
+  document.getElementById('tallyFill').style.width = pct + '%';
+  document.getElementById('tallyCount').textContent = pct + '%';
+
+  // per-category counters
+  document.querySelectorAll('.cat').forEach(cat => {
+    const boxes = cat.querySelectorAll('input[type=checkbox]');
+    if (!boxes.length) return;
+    const n = [...boxes].filter(b => b.checked).length;
+    const meta = cat.querySelector('.checked-count');
+    if (meta) meta.textContent = n;
+  });
+}
+form.addEventListener('input', updateTally);
+form.addEventListener('change', updateTally);
+updateTally();
+
+/* ============ SUBMIT ============ */
+const submitBtn = document.getElementById('submitBtn');
+const overlay = document.getElementById('overlay');
+const errorMsg = document.getElementById('errorMsg');
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.classList.remove('show');
+
+  if (FORMSPREE_ENDPOINT.includes('REEMPLAZAR')) {
+    errorMsg.textContent = 'Falta conectar el Form ID de Formspree en el código (ver comentario TODO).';
+    errorMsg.classList.add('show');
+    return;
+  }
+
+  const fd = new FormData(form);
+  fd.append('Año financiero', `1 Jul ${document.getElementById('fyStart').value} - 30 Jun ${document.getElementById('fyEnd').value}`);
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Enviando...';
+
+  try {
+    const res = await fetch(FORMSPREE_ENDPOINT, {
+      method: 'POST',
+      body: fd,
+      headers: { 'Accept': 'application/json' }
+    });
+    if (res.ok) {
+      overlay.classList.add('show');
+      form.reset();
+      updateTally();
+    } else {
+      throw new Error('Formspree error');
+    }
+  } catch (err) {
+    errorMsg.classList.add('show');
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Enviar formulario';
+  }
+});
+
+document.getElementById('closeOverlay').addEventListener('click', () => {
+  overlay.classList.remove('show');
+});
+</script>
+</body>
+</html>
